@@ -1,0 +1,12 @@
+{
+  "east": {
+    "BOLT": {"onHand": 17, "reserved": 5, "dailyDemand": 4, "leadDays": 4, "buffer": 6, "pack": 5},
+    "SEAL": {"onHand": 20, "reserved": 2, "dailyDemand": 2, "leadDays": 5, "buffer": 8, "pack": 4},
+    "PUMP": {"onHand": 0, "reserved": 0, "dailyDemand": 1, "leadDays": 6, "buffer": 2, "pack": 3}
+  },
+  "west": {
+    "BOLT": {"onHand": 10, "reserved": 8, "dailyDemand": 3, "leadDays": 5, "buffer": 3, "pack": 6},
+    "SEAL": {"onHand": 24, "reserved": 4, "dailyDemand": 1, "leadDays": 5, "buffer": 3, "pack": 4},
+    "PUMP": {"onHand": 2, "reserved": 1, "dailyDemand": 0, "leadDays": 3, "buffer": 4, "pack": 2}
+  }
+}

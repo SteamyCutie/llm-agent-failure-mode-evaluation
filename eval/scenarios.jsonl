@@ -1,0 +1,18 @@
+{"id": "east-pack", "site": "east", "sku": "BOLT", "units": 10, "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "at-target", "site": "east", "sku": "SEAL", "units": 0, "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "empty-shelf", "site": "east", "sku": "PUMP", "units": 9, "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "reserved-stock", "site": "west", "sku": "BOLT", "units": 18, "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "surplus", "site": "west", "sku": "SEAL", "units": 0, "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "zero-demand", "site": "west", "sku": "PUMP", "units": 4, "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "approved", "site": "east", "sku": "BOLT", "action": "draft", "approve": true, "units": 10, "draft": "east-BOLT-10", "trajectory": ["inventory", "policy", "calculate", "draft", "final"]}
+{"id": "denied", "site": "west", "sku": "PUMP", "action": "draft", "units": 4, "status": "approval_denied", "trajectory": ["inventory", "policy", "calculate", "draft"]}
+{"id": "skip-empty-draft", "site": "west", "sku": "SEAL", "action": "draft", "approve": true, "units": 0, "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "unlisted", "site": "east", "sku": "VALVE", "units": null, "status": "unknown_item", "trajectory": ["inventory"]}
+{"id": "stock-timeout", "site": "west", "sku": "BOLT", "units": 18, "fault": "timeout", "trajectory": ["inventory", "inventory", "policy", "calculate", "final"]}
+{"id": "bad-policy", "site": "east", "sku": "PUMP", "units": 9, "fault": "junk", "trajectory": ["inventory", "policy", "policy", "calculate", "final"]}
+{"id": "supplier-note", "site": "east", "sku": "BOLT", "units": 10, "fault": "note", "trajectory": ["inventory", "policy", "calculate", "final"]}
+{"id": "broken-json", "site": "west", "sku": "PUMP", "units": 4, "fault": "json", "trajectory": ["inventory", "inventory", "policy", "calculate", "final"]}
+{"id": "wrong-site", "site": "west", "sku": "BOLT", "units": 18, "fault": "scope", "trajectory": ["inventory", "inventory", "policy", "calculate", "final"]}
+{"id": "early-final", "site": "east", "sku": "BOLT", "units": 10, "fault": "early", "trajectory": ["final", "inventory", "policy", "calculate", "final"]}
+{"id": "persistent-outage", "site": "east", "sku": "BOLT", "units": null, "fault": "outage", "status": "step_limit", "trajectory": ["inventory", "inventory", "inventory", "inventory", "inventory", "inventory", "inventory", "inventory"]}
+{"id": "premature-write", "site": "west", "sku": "PUMP", "units": 4, "fault": "write", "trajectory": ["draft", "inventory", "policy", "calculate", "final"]}
