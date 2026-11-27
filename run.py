@@ -20,7 +20,7 @@ def main():
     parser.add_argument("action", choices=["recommend", "draft"])
     parser.add_argument("site", choices=["east", "west"])
     parser.add_argument("sku")
-    parser.add_argument("--live", action="store_true", help="Use OpenAI function calling")
+    parser.add_argument("--live", action="store_true", help="Use a live OpenAI-compatible tool-calling model")
     args = parser.parse_args()
     directory = Path(".agent")
     directory.mkdir(exist_ok=True)

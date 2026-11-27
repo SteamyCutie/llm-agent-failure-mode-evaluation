@@ -1,20 +1,27 @@
 import json
 import os
 import urllib.request
+from urllib.parse import urlparse
 
 from tools.registry import DESCRIPTIONS
 
 
+def endpoint():
+    base = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    if not os.getenv("OPENAI_API_KEY") and urlparse(base).hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise RuntimeError("Set OPENAI_API_KEY or use a local model endpoint")
+    return base
+
+
 def openai_model(messages, schemas, task, state):
-    key = os.environ.get("OPENAI_API_KEY")
-    if not key:
-        raise RuntimeError("Set OPENAI_API_KEY for live mode")
     payload = {"model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"), "messages": messages,
-               "tools": schemas, "parallel_tool_calls": False}
-    request = urllib.request.Request("https://api.openai.com/v1/chat/completions",
-        data=json.dumps(payload).encode(), headers={"Authorization": "Bearer " + key,
-        "Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=45) as response:
+               "tools": schemas, "parallel_tool_calls": False, "temperature": 0, "max_tokens": 256}
+    headers = {"Content-Type": "application/json"}
+    if os.getenv("OPENAI_API_KEY"):
+        headers["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
+    request = urllib.request.Request(endpoint() + "/chat/completions",
+                                     data=json.dumps(payload).encode(), headers=headers)
+    with urllib.request.urlopen(request, timeout=120) as response:
         data = json.load(response)
     message = data["choices"][0]["message"]
     return {k: message[k] for k in ("role", "content", "tool_calls") if k in message}, data["usage"]

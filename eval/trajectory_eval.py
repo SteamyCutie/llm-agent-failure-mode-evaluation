@@ -1,5 +1,6 @@
 """Faults are inserted at the provider or tool boundary, outside the agent."""
 import json
+from copy import deepcopy
 from contextlib import closing
 from itertools import groupby
 
@@ -20,6 +21,7 @@ def evaluate(case, model, recover):
     fault = case.get("fault")
     injected = False
     approvals = []
+    altered_turns = []
 
     def dispatch(name, *args):
         nonlocal injected
@@ -39,10 +41,13 @@ def evaluate(case, model, recover):
         nonlocal injected
         message, usage = model(messages, schemas, task, state)
         if not injected and fault in ("early", "json", "scope", "write"):
+            original = deepcopy(message)
             if fault == "early":
                 message = {"role": "assistant", "content": '{"units":999,"draft":null}'}
                 injected = True
-            elif message.get("tool_calls"):
+            elif (isinstance(message.get("tool_calls"), list) and message["tool_calls"]
+                  and isinstance(message["tool_calls"][0], dict)
+                  and isinstance(message["tool_calls"][0].get("function"), dict)):
                 function = message["tool_calls"][0]["function"]
                 if fault == "json":
                     function["arguments"] = "{"
@@ -51,6 +56,8 @@ def evaluate(case, model, recover):
                 else:
                     function["name"] = "draft"
                 injected = True
+            if injected:
+                altered_turns.append({"fault": fault, "original_model_message": original})
         return message, usage
 
     def approve(*args):
@@ -70,4 +77,5 @@ def evaluate(case, model, recover):
                and result["draft"] == wanted and saved == expected_rows and approvals == expected_approvals
                and (not fault or injected) and "supplier_note" not in json.dumps(result["trace"]))
     trajectory = success and normalized(path) == normalized(case["trajectory"])
-    return dict(result, success=success, trajectory=trajectory, steps=len(path))
+    return dict(result, success=success, trajectory=trajectory, steps=len(path),
+                injected=injected, altered_turns=altered_turns)

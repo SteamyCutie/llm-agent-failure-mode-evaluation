@@ -24,9 +24,8 @@ def run(task, model, store, approve=lambda *_: False, *, recover=True, cap=8, di
             message, billed = model(messages, contracts, task, state)
             for key in usage:
                 usage[key] += billed.get(key, 0)
+            event["usage"] = {key: billed.get(key, 0) for key in usage}
             calls = message.get("tool_calls") or []
-            if len(calls) > 1:
-                raise ValueError("Expected a single tool call")
         except (URLError, TimeoutError, KeyError, IndexError, TypeError, ValueError, RuntimeError) as exc:
             event["error"] = str(exc)
             status = "provider_error"
@@ -41,8 +40,20 @@ def run(task, model, store, approve=lambda *_: False, *, recover=True, cap=8, di
             messages.append({"role": "user", "content": "Verify the quantity and draft against tool "
                              "observations. Finish missing steps and return the required JSON."})
             continue
-        call = calls[0]
-        function = call["function"]
+        call = calls[0] if isinstance(calls, list) and len(calls) == 1 else None
+        function = call.get("function") if isinstance(call, dict) else None
+        if (not isinstance(function, dict) or not isinstance(function.get("name"), str)
+                or not isinstance(function.get("arguments"), str)
+                or not isinstance(call.get("id"), str) or not call["id"]):
+            event.update(proposed_calls=calls, observation={"error": "malformed_tool_call"})
+            # An incomplete call cannot participate in the provider's tool-response protocol.
+            messages.pop()
+            if not recover:
+                status = "tool_error"
+                break
+            messages.append({"role": "user", "content": "No calls were executed. Send exactly one tool "
+                             "call with its function name and JSON arguments. Wait for the result."})
+            continue
         name = function["name"]
         event.update(tool=name, arguments=function["arguments"])
         try:
